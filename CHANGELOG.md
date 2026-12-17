@@ -46,6 +46,10 @@ Everything to date; Concord's history begins 2026-10 with the commits below.
   flag, suggests the closest known one and points to `concord --help`, instead of Node's raw
   parser message (#581).
 - Register imports reject as-of times more than five minutes in the future (#100).
+- The dashboard no longer waits forever on a request that hangs. A call fails with "The Concord
+  server did not answer in time" after 30 seconds (5 minutes for a register, journal or
+  instructions upload), a read that never got through is tried once more, and writes are never
+  repeated (#836).
 
 ### Added
 
