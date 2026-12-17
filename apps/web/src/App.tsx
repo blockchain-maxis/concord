@@ -6,6 +6,7 @@ import { Overview } from "./Overview";
 import { Settings } from "./Settings";
 import { SessionProvider, useMe, useSession } from "./session";
 import { focusRouteContent } from "./navigationFocus";
+import { TABS, useRoute, type Route, type TabKey } from "./route";
 import { Actions } from "./tabs/Actions";
 import { Controls } from "./tabs/Controls";
 import { Events } from "./tabs/Events";
@@ -28,43 +29,6 @@ import {
   useAction,
   when,
 } from "./ui";
-
-const TABS = [
-  ["reconciliation", "Reconciliation"],
-  ["holdings", "Holdings"],
-  ["actions", "Corporate actions"],
-  ["controls", "Controls"],
-  ["events", "Events"],
-  ["export", "Audit export"],
-] as const;
-type TabKey = (typeof TABS)[number][0];
-
-interface Route {
-  page: "home" | "asset" | "settings" | "signin" | "signup" | "invite" | "reset";
-  assetId?: string;
-  tab: TabKey;
-  token?: string;
-  query: URLSearchParams;
-}
-
-function useRoute(): Route {
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => {
-    const on = () => setHash(location.hash);
-    addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
-  }, []);
-  const [path = "", search = ""] = hash.replace(/^#/, "").split("?");
-  const [, scope, first, second] = path.split("/");
-  const base = { tab: "reconciliation" as TabKey, query: new URLSearchParams(search) };
-  if (scope === "a" && first) {
-    const known = TABS.some(([key]) => key === second);
-    return { ...base, page: "asset", assetId: first, tab: known ? (second as TabKey) : "reconciliation" };
-  }
-  if ((scope === "invite" || scope === "reset") && first) return { ...base, page: scope, token: first };
-  if (scope === "settings" || scope === "signin" || scope === "signup") return { ...base, page: scope };
-  return { ...base, page: "home" };
-}
 
 const NETWORK_LABEL: Record<Network, string> = { mainnet: "Mainnet", testnet: "Testnet" };
 
